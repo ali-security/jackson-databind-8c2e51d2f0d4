@@ -37,8 +37,17 @@ public class DeepNestingCombinationTest extends BaseMapTest
       }
     }
 
-    // testObjectWithPrimitiveFail omitted: nested primitive-array unwrapping is bounded
-    // by the CVE-2022-42003 fix (databind#3590), not by this patch
+    public void testObjectWithPrimitiveFail() throws Exception
+    {
+      try {
+        String doc = fillTemplate(NOT_TOO_DEEP_NESTING, TOO_DEEP_NESTING, NOT_TOO_DEEP_NESTING);
+        DeepNestingCombinationTest n = MAPPER.readValue(doc, DeepNestingCombinationTest.class);
+        fail("Should not pass");
+      } catch (Exception e) {
+            verifyException(e, "Cannot deserialize");
+            verifyException(e, "nested Arrays");
+      }
+    }
 
     public void testObjectWithInObjectFail() throws Exception
     {

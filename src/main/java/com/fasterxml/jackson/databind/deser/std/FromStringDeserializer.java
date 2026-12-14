@@ -137,8 +137,12 @@ public abstract class FromStringDeserializer<T> extends StdScalarDeserializer<T>
         JsonToken t = p.getCurrentToken();
         // [databind#381]
         if (t == JsonToken.START_ARRAY && ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return (T) handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final T value = deserialize(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             if (p.nextToken() != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);
             }
